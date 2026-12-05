@@ -7731,7 +7731,6 @@ def render_qdwa_bar(df: pd.DataFrame, scale: List[str], post_params: Dict[str, A
     border_colors = []
     border_widths = []
     lw = st.session_state.get("qdwa_line_width", 1.5)
-
     for _, row in sorted_df.iterrows():
         colors.append(row["Color"])
         if row["Is Major"]:
@@ -7740,7 +7739,6 @@ def render_qdwa_bar(df: pd.DataFrame, scale: List[str], post_params: Dict[str, A
         else:
             border_colors.append(row["Color"])
             border_widths.append(lw)
-
     fig = go.Figure(go.Bar(
         x=sorted_df["Weight"], y=sorted_df["Short Name"], orientation="h",
         marker_color=colors, marker_line_color=border_colors, marker_line_width=border_widths,
@@ -7749,18 +7747,21 @@ def render_qdwa_bar(df: pd.DataFrame, scale: List[str], post_params: Dict[str, A
         textfont=dict(size=post_params.get("bar_text_size", 10)),
         hovertemplate="<b>%{y}</b><br>Weight: %{x:.4f}<extra></extra>",
     ))
-
     major_row = sorted_df[sorted_df["Is Major"]].iloc[0]
     fig.add_annotation(x=major_row["Weight"], y=major_row["Short Name"], text="⭐ MAJOR",
-                       showarrow=True, arrowhead=2, ax=40, ay=0,
-                       font=dict(size=post_params.get("font_size", 11) + 2, color="#FFD700", family=post_params.get("font_family", "Inter, sans-serif")))
-
-    fig.update_layout(title="QDWA Category Weights (Major Highlighted ⭐)",
-                      titlefont=dict(size=post_params.get("title_size", 15), family=post_params.get("font_family", "Inter, sans-serif")),
-                      xaxis_title="Weight", xaxis_range=[0, max(sorted_df["Weight"]) * 1.35],
-                      height=300, showlegend=False,
-                      font=dict(family=post_params.get("font_family", "Inter, sans-serif"), size=post_params.get("font_size", 11)))
-
+        showarrow=True, arrowhead=2, ax=40, ay=0,
+        font=dict(size=post_params.get("font_size", 11) + 2, color="#FFD700", family=post_params.get("font_family", "Inter, sans-serif")))
+    fig.update_layout(
+        title=dict(
+            text="QDWA Category Weights (Major Highlighted ⭐)",
+            font=dict(size=post_params.get("title_size", 15), family=post_params.get("font_family", "Inter, sans-serif"))
+        ),
+        xaxis_title="Weight", 
+        xaxis_range=[0, max(sorted_df["Weight"]) * 1.35],
+        height=300, 
+        showlegend=False,
+        font=dict(family=post_params.get("font_family", "Inter, sans-serif"), size=post_params.get("font_size", 11))
+    )
     st.plotly_chart(apply_qdwa_pub_style(fig), width="stretch")
 
 def render_qdwa_donut(df: pd.DataFrame, scale: List[str], post_params: Dict[str, Any] = None):
@@ -7771,9 +7772,7 @@ def render_qdwa_donut(df: pd.DataFrame, scale: List[str], post_params: Dict[str,
     weights = list(df["Weight"])
     colors = list(df["Color"])
     major_cat = df.loc[df["Is Major"], "Short Name"].iloc[0]
-
     pull = [0.12 if c == major_cat else 0 for c in cats]
-
     fig = go.Figure(go.Pie(
         labels=[f"{c}\n({w:.1%})" for c, w in zip(cats, weights)],
         values=weights,
@@ -7783,24 +7782,23 @@ def render_qdwa_donut(df: pd.DataFrame, scale: List[str], post_params: Dict[str,
         textfont=dict(size=post_params.get("font_size", 11), family=post_params.get("font_family", "Inter, sans-serif")),
         hovertemplate="<b>%{label}</b><br>Weight: %{value:.4f}<extra></extra>",
     ))
-
     fig.add_annotation(
         text=f"⭐ {major_cat}",
         x=0.5, y=0.5,
         font=dict(size=post_params.get("title_size", 15), color="#FFD700", family=post_params.get("font_family", "Inter, sans-serif")),
         showarrow=False,
     )
-
     fig.update_layout(
-        title="QDWA Weight Distribution (Donut)",
-        titlefont=dict(size=post_params.get("title_size", 15), family=post_params.get("font_family", "Inter, sans-serif")),
+        title=dict(
+            text="QDWA Weight Distribution (Donut)",
+            font=dict(size=post_params.get("title_size", 15), family=post_params.get("font_family", "Inter, sans-serif"))
+        ),
         height=400,
         margin=dict(l=20, r=20, t=50, b=20),
         showlegend=True,
         legend=dict(font=dict(size=post_params.get("font_size", 11), family=post_params.get("font_family", "Inter, sans-serif"))),
         font=dict(family=post_params.get("font_family", "Inter, sans-serif"), size=post_params.get("font_size", 11)),
     )
-
     st.plotly_chart(apply_qdwa_pub_style(fig, is_axial=False), width="stretch")
 
 def render_qdwa_radar(df: pd.DataFrame, scale: List[str], post_params: Dict[str, Any] = None):
@@ -7811,13 +7809,10 @@ def render_qdwa_radar(df: pd.DataFrame, scale: List[str], post_params: Dict[str,
     weights = list(df["Weight"])
     colors = list(df["Color"])
     n = len(cats)
-
     theta = np.linspace(0, 2 * np.pi, n, endpoint=False).tolist()
     weights_closed = weights + [weights[0]]
     theta_closed = theta + [theta[0]]
-
     fig = go.Figure()
-
     fig.add_trace(go.Scatterpolar(
         r=weights_closed,
         theta=theta_closed,
@@ -7827,7 +7822,6 @@ def render_qdwa_radar(df: pd.DataFrame, scale: List[str], post_params: Dict[str,
         name="Weight profile",
         hovertemplate="<b>%{theta}</b><br>Weight: %{r:.4f}<extra></extra>",
     ))
-
     for i in range(n):
         fig.add_trace(go.Scatterpolar(
             r=[weights[i]],
@@ -7841,7 +7835,6 @@ def render_qdwa_radar(df: pd.DataFrame, scale: List[str], post_params: Dict[str,
             showlegend=False,
             hoverinfo="skip",
         ))
-
     fig.update_layout(
         polar=dict(
             radialaxis=dict(visible=True, range=[0, max(weights) * 1.4],
@@ -7849,43 +7842,26 @@ def render_qdwa_radar(df: pd.DataFrame, scale: List[str], post_params: Dict[str,
             angularaxis=dict(tickfont=dict(size=post_params.get("font_size", 11), family=post_params.get("font_family", "Inter, sans-serif"))),
         ),
         showlegend=False,
-        title="QDWA Weight Radar",
-        titlefont=dict(size=post_params.get("title_size", 15), family=post_params.get("font_family", "Inter, sans-serif")),
+        title=dict(
+            text="QDWA Weight Radar",
+            font=dict(size=post_params.get("title_size", 15), family=post_params.get("font_family", "Inter, sans-serif"))
+        ),
         height=420,
         margin=dict(l=60, r=60, t=50, b=40),
         font=dict(family=post_params.get("font_family", "Inter, sans-serif"), size=post_params.get("font_size", 11)),
     )
-
     st.plotly_chart(apply_qdwa_pub_style(fig, is_axial=False), width="stretch")
 
 def render_qdwa_sankey(df: pd.DataFrame, query: str, scale: List[str], post_params: Dict[str, Any] = None):
-    """Sankey diagram: Query → Categories.
-
-    v6.4 FIX: Dynamically determine number of categories instead of
-    hardcoding 4.  In v6.3 a 5th QDWA pillar (``numerical_models``) was
-    added, making ``df`` carry 5 rows, but the old ``sources = [0, 0, 0, 0]``
-    and ``targets = [1, 2, 3, 4]`` were still length-4 — Plotly raised a
-    length-mismatch error and the Sankey visualization broke.  This version
-    derives ``n_cats`` from ``len(df)`` so any future pillar additions are
-    handled automatically.
-
-    v6.4.2: Now honors ``post_params`` from the QDWA customization panel
-    (node padding/thickness, link opacity, font family, font size, title
-    size) instead of using hardcoded values.
-    """
+    """Sankey diagram: Query → Categories."""
     if post_params is None:
         post_params = {}
-    # FIX: Dynamically determine number of categories instead of hardcoding 4
     n_cats = len(df)
     labels = [f"Query:\n{query[:40]}…"] + list(df["Short Name"])
-
-    # Map the single Query node (index 0) to all N category nodes (indices 1 to N)
     sources = [0] * n_cats
     targets = list(range(1, n_cats + 1))
-
     values = list(df["Weight"])
     colors = list(df["Color"])
-
     node_colors = ["#6366F1"] + colors
     link_colors = []
     for c in colors:
@@ -7894,7 +7870,6 @@ def render_qdwa_sankey(df: pd.DataFrame, query: str, scale: List[str], post_para
             link_colors.append(f"rgba({r},{g},{b},{post_params.get('sankey_link_opacity', 0.4)})")
         else:
             link_colors.append(c)
-
     fig = go.Figure(data=[go.Sankey(
         arrangement="snap",
         node=dict(
@@ -7909,46 +7884,41 @@ def render_qdwa_sankey(df: pd.DataFrame, query: str, scale: List[str], post_para
             value=values, color=link_colors,
         ),
     )])
-
     fig.update_layout(
-        title="QDWA Weight Flow (Query → Categories)",
-        titlefont=dict(size=post_params.get("title_size", 15), family=post_params.get("font_family", "Inter, sans-serif")),
+        title=dict(
+            text="QDWA Weight Flow (Query → Categories)",
+            font=dict(size=post_params.get("title_size", 15), family=post_params.get("font_family", "Inter, sans-serif"))
+        ),
         height=350,
         margin=dict(l=10, r=10, t=40, b=10),
         font=dict(size=post_params.get("font_size", 11), family=post_params.get("font_family", "Inter, sans-serif")),
     )
-
     st.plotly_chart(apply_qdwa_pub_style(fig, is_axial=False), width="stretch")
 
 
 def render_qdwa_sankey_twoway(query: str, df: pd.DataFrame, scale: List[str], post_params: Dict[str, Any] = None):
-    """Two-Way Sankey: Query -> Extracted Terms -> 4 Categories -> Final Weights"""
+    """Two-Way Sankey: Query -> Extracted Terms -> Categories -> Final Weights"""
     if post_params is None:
         post_params = {}
     terms = extract_dendrite_concepts_from_text(query.lower())
     if not terms:
         terms = ["general_dendrite_growth"]
-
     term_memberships = {}
     for t in terms:
         term_memberships[t] = soft_category_membership(t)
-
     labels = [f"Query:\n{query[:35]}..."]
     term_labels = [t.replace("_", " ").title() for t in terms]
     labels.extend(term_labels)
     cat_labels = list(df["Short Name"])
     labels.extend(cat_labels)
     labels.append("Final\nWeights")
-
     sources, targets, values, link_colors = [], [], [], []
-
     q_idx = 0
     for i, t in enumerate(terms):
         sources.append(q_idx)
         targets.append(1 + i)
         values.append(1.0 / len(terms))
         link_colors.append("rgba(99, 102, 241, 0.3)")
-
     for i, t in enumerate(terms):
         mems = term_memberships[t]
         for j, cat_key in enumerate(FOUR_CATEGORIES):
@@ -7963,7 +7933,6 @@ def render_qdwa_sankey_twoway(query: str, df: pd.DataFrame, scale: List[str], po
                     link_colors.append(f"rgba({r},{g},{b},{post_params.get('sankey_link_opacity', 0.4)})")
                 else:
                     link_colors.append("rgba(100,100,100,0.4)")
-
     for j, (_, row) in enumerate(df.iterrows()):
         sources.append(1 + len(terms) + j)
         targets.append(1 + len(terms) + len(FOUR_CATEGORIES))
@@ -7974,19 +7943,18 @@ def render_qdwa_sankey_twoway(query: str, df: pd.DataFrame, scale: List[str], po
             link_colors.append(f"rgba({r},{g},{b},{post_params.get('sankey_link_opacity', 0.4)})")
         else:
             link_colors.append("rgba(100,100,100,0.4)")
-
     node_colors = ["#6366F1"] + ["#94A3B8"] * len(terms) + list(df["Color"]) + ["#10B981"]
-
     fig = go.Figure(data=[go.Sankey(
         arrangement="snap",
         node=dict(pad=post_params.get("sankey_node_pad", 20), thickness=post_params.get("sankey_node_thickness", 25), label=labels, color=node_colors,
                   line=dict(color="#fff", width=1)),
         link=dict(source=sources, target=targets, value=values, color=link_colors)
     )])
-
     fig.update_layout(
-        title_text="QDWA Two-Way Flow: Query → Terms → Categories → Weights",
-        titlefont=dict(size=post_params.get("title_size", 15), family=post_params.get("font_family", "Inter, sans-serif")),
+        title=dict(
+            text="QDWA Two-Way Flow: Query → Terms → Categories → Weights",
+            font=dict(size=post_params.get("title_size", 15), family=post_params.get("font_family", "Inter, sans-serif"))
+        ),
         height=500,
         font=dict(size=post_params.get("font_size", 11), color="#1e293b", family=post_params.get("font_family", "Inter, sans-serif"))
     )
@@ -8000,10 +7968,8 @@ def render_qdwa_chord(df: pd.DataFrame, scale: List[str], post_params: Dict[str,
     weights = list(df["Weight"])
     colors = list(df["Color"])
     n = len(cats)
-
     theta = np.linspace(0, 2 * np.pi, n, endpoint=False)
     width = 2 * np.pi / n * 0.75
-
     fig = go.Figure()
     for i in range(n):
         fig.add_trace(go.Barpolar(
@@ -8018,21 +7984,21 @@ def render_qdwa_chord(df: pd.DataFrame, scale: List[str], post_params: Dict[str,
             text=f"{cats[i]}: {weights[i]:.1%}",
             textfont=dict(size=post_params.get("font_size", 11), family=post_params.get("font_family", "Inter, sans-serif")),
         ))
-
     fig.update_layout(
         polar=dict(
             radialaxis=dict(visible=False, range=[0, max(weights) * 1.3]),
             angularaxis=dict(visible=False),
         ),
         showlegend=True,
-        title="QDWA Category Chord (Radial)",
-        titlefont=dict(size=post_params.get("title_size", 15), family=post_params.get("font_family", "Inter, sans-serif")),
+        title=dict(
+            text="QDWA Category Chord (Radial)",
+            font=dict(size=post_params.get("title_size", 15), family=post_params.get("font_family", "Inter, sans-serif"))
+        ),
         height=420,
         margin=dict(l=40, r=40, t=50, b=40),
         font=dict(family=post_params.get("font_family", "Inter, sans-serif"), size=post_params.get("font_size", 11)),
     )
     st.plotly_chart(apply_qdwa_pub_style(fig, is_axial=False), width="stretch")
-
     st.markdown("#### Category Interaction Heatmap")
     render_qdwa_heatmap(df, scale, post_params)
 
@@ -8046,7 +8012,6 @@ def render_qdwa_heatmap(df: pd.DataFrame, scale: List[str], post_params: Dict[st
         list(df["Raw Similarity"]),
         list(df["Keyword Hits"] / (df["Keyword Hits"].max() + 1)),
     ])
-
     fig = go.Figure(go.Heatmap(
         z=matrix,
         x=cats,
@@ -8058,25 +8023,24 @@ def render_qdwa_heatmap(df: pd.DataFrame, scale: List[str], post_params: Dict[st
             "<b>%{y}</b> × <b>%{x}</b><br>Value: %{z:.4f}<extra></extra>"
         ),
         showscale=True,
-        colorbar=dict(title="Value", titlefont=dict(size=post_params.get("font_size", 11), family=post_params.get("font_family", "Inter, sans-serif"))),
+        colorbar=dict(title=dict(text="Value", font=dict(size=post_params.get("font_size", 11), family=post_params.get("font_family", "Inter, sans-serif")))),
     ))
-
     major_idx = df.index[df["Is Major"]][0]
     fig.add_vrect(
         x0=major_idx - 0.45, x1=major_idx + 0.45,
         line_width=3, line_color="#FFD700",
         fillcolor="#FFD700", opacity=0.08,
     )
-
     fig.update_layout(
-        title="QDWA Weight Decomposition Heatmap (⭐ = major column)",
-        titlefont=dict(size=post_params.get("title_size", 15), family=post_params.get("font_family", "Inter, sans-serif")),
+        title=dict(
+            text="QDWA Weight Decomposition Heatmap (⭐ = major column)",
+            font=dict(size=post_params.get("title_size", 15), family=post_params.get("font_family", "Inter, sans-serif"))
+        ),
         height=260,
         margin=dict(l=140, r=40, t=50, b=30),
         xaxis_side="bottom",
         font=dict(family=post_params.get("font_family", "Inter, sans-serif"), size=post_params.get("font_size", 11)),
     )
-
     st.plotly_chart(apply_qdwa_pub_style(fig), width="stretch")
 
 # ============================================================================
