@@ -7614,7 +7614,7 @@ def render_qdwa_customization_panel() -> Dict[str, Any]:
         st.markdown("**Typography**")
         col3, col4, col5 = st.columns(3)
         with col3:
-            st.slider("Font Size", 8, 24, key="qdwa_post_font_size")
+            st.slider("Font Size", 8, 54, key="qdwa_post_font_size")
         with col4:
             st.slider("Title Size", 12, 32, key="qdwa_post_title_size")
         with col5:
