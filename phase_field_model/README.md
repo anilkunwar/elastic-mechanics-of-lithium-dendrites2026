@@ -2,7 +2,4 @@
 
 1. Elasticity
 
-2. Plasticity
-
 3. Potential
-
