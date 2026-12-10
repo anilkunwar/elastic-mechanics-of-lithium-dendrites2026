@@ -12963,7 +12963,7 @@ def render_publication_risk_panel() -> Dict[str, Any]:
         with bc2:
             bar_alpha = st.slider("Bar fill opacity", 0.3, 1.0, 0.85, 0.05,
                                   key="pub_risk_bar_alpha")
-            bar_edge_col = st.color_picker("Bar border color", "black",
+            bar_edge_col = st.color_picker("Bar border color", "#000000",
                                            key="pub_risk_bar_edge_col")
         with bc3:
             show_bar_labels = st.checkbox("Show numbers on top of bars",
@@ -13027,7 +13027,7 @@ def render_publication_risk_panel() -> Dict[str, Any]:
             legend_framealpha = st.slider("Legend background opacity", 0.0, 1.0,
                                           0.95, 0.05,
                                           key="pub_risk_legend_framealpha")
-            legend_edgecolor = st.color_picker("Legend border color", "gray",
+            legend_edgecolor = st.color_picker("Legend border color", "#808080",
                                                key="pub_risk_legend_edgecolor")
             legend_borderpad = st.slider("Legend padding", 0.0, 2.0, 0.8, 0.1,
                                          key="pub_risk_legend_borderpad")
