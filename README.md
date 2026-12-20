@@ -14,7 +14,7 @@
 
 
 
-# Authors 
+# Contributors
 1. Anil Kunwar
 
 2. Nele Moelans
